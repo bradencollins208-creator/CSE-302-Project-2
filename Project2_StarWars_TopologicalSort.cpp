@@ -55,7 +55,7 @@ public:
     {
         cout << endl << "Edges:" << endl;
         for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; i++) {
+            for (int j = 0; j < n; j++) {
                 if (adj_matrix[i][j] == 1) {
                     cout << vertex_names[i] << "->" << vertex_names[j] << endl;
                 }
@@ -73,8 +73,46 @@ public:
     {
         // this is NOT correct
         cout << endl << "Topological Sort: " << endl;
-        for (int i = n - 1; i >= 0; i--)
-            cout << vertex_names[i] << endl;
+        // for (int i = n - 1; i >= 0; i--)
+        //     cout << vertex_names[i] << endl;
+        vector<int> indegree(n, 0);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (adj_matrix[i][j] == 1) {
+                    indegree[j]++;
+                }
+            }
+        }
+
+        vector<int> available;
+        for (int i = 0; i < n; i++) {
+            if (indegree[i] == 0) {
+                available.push_back(i);
+            }
+        }
+
+        vector<int> sorted;
+
+        while (!available.empty()) {
+            int current = available.back();
+            available.pop_back();
+
+            sorted.push_back(current);
+
+            for (int neighbor = 0; neighbor < n; neighbor++) {
+                if (adj_matrix[current][neighbor] == 1) {
+                    indegree[neighbor]--;
+
+                    if (indegree[neighbor] == 0) {
+                        available.push_back(neighbor);
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < sorted.size(); i++) {
+            cout << vertex_names[sorted[i]] << endl;
+        }
     }
 
     // This is not DFS, but it nearly does a backwards Topological Sort
